@@ -34,25 +34,58 @@ copy .env.example .env      # then write your PostgreSQL password into .env
 `setup_db.py` creates the `kutuphane` database, the tables and some sample data.
 It is safe to run more than once.
 
-Example output:
+## Usage
+
+```powershell
+.venv\Scripts\python.exe app.py
+```
 
 ```
-Şu an ödünçte olanlar:
-  Clean Code -> Zeynep Demir, son iade: 16.11.2026  <-- GECİKMİŞ
-  Kürk Mantolu Madonna -> Ayşe Yılmaz, son iade: 11.12.2026
+========== KÜTÜPHANE ==========
+ 1. Kitapları listele
+ 2. Kitap ekle
+ 3. Kitap ara
+ 4. Üyeleri listele
+ 5. Üye ekle
+ 6. Kitap ödünç ver
+ 7. Kitap iade al
+ 8. Gecikmiş kitaplar
+ 0. Çıkış
+===============================
+Seçimin: 1
+    1. Kürk Mantolu Madonna - Sabahattin Ali (1943)  [ödünçte: Ayşe Yılmaz]
+    2. Saatleri Ayarlama Enstitüsü - Ahmet Hamdi Tanpınar (1961)  [rafta]
+    ...
 ```
+
+When a database rule is broken (for example lending a book that is already lent),
+the menu shows a clear message instead of crashing.
+
+## Tests
+
+```powershell
+.venv\Scripts\python.exe -m pytest
+```
+
+The tests run against the real database, but each test runs inside a transaction
+that is rolled back at the end, so they leave no data behind.
 
 ## Project structure
 
 ```
+app.py                 terminal menu (input and output only)
+library.py             database functions (no input/output, easy to test)
 setup_db.py            creates the database and prints a summary
 sql/schema.sql         table definitions
 sql/sample_*.sql       sample books, members and loans
+tests/                 pytest tests for library.py
 .env.example           connection settings template (the real .env is not committed)
 ```
 
-## Next steps
+All queries use parameters (`%s`), never string formatting, to prevent SQL injection.
 
-- Command-line menu: add a book, register a member, lend and return a book
-- Search books by title or author
-- Report of overdue loans
+## Ideas for later
+
+- Limit how many books one member can borrow at the same time
+- Late fee calculation
+- A small web interface (Flask)
