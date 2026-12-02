@@ -1,0 +1,6 @@
+# Python sanal ortamı (her bilgisayar kendisi kurar, GitHub'a gönderilmez)
+.venv/
+__pycache__/
+
+# Şifre gibi gizli bilgiler (asla GitHub'a gönderilmez)
+.env
